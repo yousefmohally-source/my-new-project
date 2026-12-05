@@ -1,0 +1,66 @@
+document.getElementById("grade2");
+const grade3Input = document.getElementById("grade3");
+const attendanceInput = document.getElementById("attendance");
+const addBtn = document.getElementById("addBtn");
+const mercyBtn = document.getElementById("mercyBtn");
+const errorBox = document.getElementById("errorBox");
+const studentsBox = document.getElementById("studentsBox");
+const reportBox = document.getElementById("reportBox");
+
+addBtn.onclick = function () {
+  try {
+    const student = new Student(
+      nameInput.value,
+      grade1Input.value,
+      grade2Input.value,
+      grade3Input.value,
+      attendanceInput.value
+    );
+
+    studentsList.push(student);
+
+    studentsBox.innerHTML += `<div class="student-item">${student.name}</div>`;
+
+    errorBox.textContent = "";
+    nameInput.value = "";
+    grade1Input.value = "";
+    grade2Input.value = "";
+    grade3Input.value = "";
+    attendanceInput.value = "";
+  } catch (error) {
+    errorBox.textContent = error.message;
+  }
+};
+
+// ===== الخطوة 4: لجنة الرأفة =====
+mercyBtn.onclick = function () {
+  // Filter: المتوسط بين 40 و 49
+  const struggling = studentsList.filter(
+    (s) => s.average >= 40 && s.average <= 49
+  );
+
+  // Map: إضافة 5 درجات رأفة
+  const updated = struggling.map((s) => ({
+    name: s.name,
+    newAverage: s.average + 5,
+  }));
+
+  // Reduce: مجموع المتوسطات الجديدة
+  const total = updated.reduce((sum, s) => sum + s.newAverage, 0);
+
+  // منع القسمة على صفر
+  const overallAverage = updated.length > 0 ? total / updated.length : 0;
+
+  // الطباعة بقوالب النصوص
+  if (updated.length === 0) {
+    reportBox.innerHTML = `<p class="mb-0">لا يوجد طلاب متعثرون.</p>`;
+    return;
+  }
+
+  reportBox.innerHTML = `
+    <p>عدد الطلاب المتعثرين: <strong>${updated.length}</strong></p>
+    <p>الأسماء:</p>
+    <ul>
+      ${updated.map((s) => `<li>${s.name} (بعد الرأفة: ${s.newAverage.toFixed(2)})</li>`).join("")}
+    </ul>
+    <p>المتوسط العام بعد الرأفة: <strong>${overallAverage.toFixed(2)}</strong></p>
